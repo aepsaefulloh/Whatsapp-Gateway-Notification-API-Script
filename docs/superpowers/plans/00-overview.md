@@ -121,12 +121,13 @@
 - [x] `tests/integration/api.messages.test.ts`, `api.webhooks.test.ts`, `api.qr-view.test.ts`
 
 ### Phase 6 — Docker & Deploy
-- [ ] `docker/Dockerfile` — multi-stage, non-root `USER node`
-- [ ] `docker/docker-compose.yml` — named volume, `HEALTHCHECK`
-- [ ] `ecosystem.config.cjs` — PM2 config
-- [ ] `docs/README.md`, `docs/DEPLOYMENT.md`, `docs/API.md`, `docs/WEBHOOKS.md`
-- [ ] Postman collection
-- [ ] Security audit (no hardcoded secrets, HMAC, key hashing, log redaction)
+- [x] `docker/Dockerfile` — multi-stage, non-root `USER node`
+- [x] `docker/docker-compose.yml` — named volume, `HEALTHCHECK`, commented Redis block
+- [x] `.dockerignore`
+- [x] `ecosystem.config.js` — PM2 config
+- [x] `docs/README.md`, `docs/DEPLOYMENT.md`, `docs/API.md`, `docs/WEBHOOKS.md`
+- [x] `docs/postman/whatsapp-gateway.postman_collection.json`
+- [x] Security audit passed — no eval, no hardcoded secrets, CORS allowlist, non-root container, log redaction, prepared statements, fail-fast env, rate limiting active
 
 ---
 

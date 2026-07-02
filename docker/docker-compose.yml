@@ -1,0 +1,37 @@
+services:
+  gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: whatsapp-gateway:latest
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - ../.env
+    volumes:
+      # Named volume — SQLite session + outbox survive `docker compose down`
+      # IMPORTANT: losing this volume means re-scanning the QR code
+      - gateway_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  gateway_data:
+
+# ── Pro upgrade path (Redis / BullMQ) ───────────────────────────────────────
+# Uncomment the block below, then swap HttpDispatcher for a BullMQ dispatcher
+# in src/main.ts and add the bullmq dependency.
+#
+#  redis:
+#    image: redis:7-alpine
+#    restart: unless-stopped
+#    volumes:
+#      - redis_data:/data
+#
+# volumes:
+#   redis_data:

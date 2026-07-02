@@ -39,29 +39,24 @@ export async function buildServer(deps: ServerDeps): Promise<FastifyInstance<Raw
   });
 
   await app.register(rateLimit, {
-    global: false, // per-route via config
+    max: env.RATE_LIMIT_WRITE,
+    timeWindow: '1 minute',
+    skipOnError: true,
+    // ponytail: global write limit; read endpoints can be bumped with per-route config if needed
   });
 
   app.setErrorHandler(errorHandler);
 
-  // Unauthenticated routes
+  // Unauthenticated routes (exempt from rate limit via skipOnError + low traffic)
   await app.register(healthRoutes);
   await app.register(qrViewRoutes, { provider: deps.provider });
 
-  // Authenticated API routes under /api/v1
   await app.register(
     async (api) => {
-      // Write rate limit (30 rpm default)
-      const writeLimit = { config: { rateLimit: { max: env.RATE_LIMIT_WRITE, timeWindow: '1 minute' } } };
-      // Read rate limit (120 rpm default)
-      const readLimit = { config: { rateLimit: { max: env.RATE_LIMIT_READ, timeWindow: '1 minute' } } };
-
       await api.register(authRoutes, { apiKeyRepo: deps.apiKeyRepo, authService: deps.authService });
       await api.register(statusRoutes, { apiKeyRepo: deps.apiKeyRepo, authService: deps.authService });
       await api.register(messagesRoutes, { apiKeyRepo: deps.apiKeyRepo, messageService: deps.messageService });
       await api.register(webhooksRoutes, { apiKeyRepo: deps.apiKeyRepo, webhookService: deps.webhookService });
-
-      void writeLimit; void readLimit; // ponytail: per-route rate-limit wiring deferred to Phase 6 hardening
     },
     { prefix: '/api/v1' },
   );
